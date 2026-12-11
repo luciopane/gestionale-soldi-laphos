@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lapos · Gestione spese ed entrate</title>
+  <link rel="icon" type="image/svg+xml" href="/img/favicon.svg" />
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <img class="brand-gem" src="/img/favicon.svg" alt="" aria-hidden="true" />
+        <div class="brand-text">
+          <h1>Laphos</h1>
+          <p>Spese ed entrate, in un unico cristallo</p>
+        </div>
+      </div>
+      <button id="btn-nuovo" class="btn btn-primary" type="button">
+        <span class="icon">+</span> Nuovo movimento
+      </button>
+    </header>
+
+    <main>
+      <section class="dashboard" aria-label="Riepilogo saldi">
+        <div class="cards-conti" id="cards-conti">
+          <!-- generate via JS: una card per metodo + una card "Totale" -->
+        </div>
+
+        <div class="panel chart-panel">
+          <div class="panel-header">
+            <h2>Andamento ultimo mese</h2>
+            <div class="chart-legend" id="chart-legend"></div>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="chart-andamento" height="110"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel abbonamenti-panel" aria-label="Abbonamenti">
+        <div class="panel-header">
+          <h2>Abbonamenti <span class="panel-count" id="abb-conteggio"></span></h2>
+          <button id="btn-nuovo-abbonamento" class="btn btn-ghost btn-sm" type="button">
+            <span class="icon">+</span> Nuovo abbonamento
+          </button>
+        </div>
+        <div class="abb-grid" id="abb-lista">
+          <p class="abb-vuoto">Caricamento…</p>
+        </div>
+      </section>
+
+      <section class="panel movimenti-panel" aria-label="Movimenti">
+        <div class="filters" id="filters">
+          <div class="filters-presets" id="filters-presets">
+            <button type="button" class="chip-btn" data-preset="mese">Questo mese</button>
+            <button type="button" class="chip-btn" data-preset="mese-scorso">Mese scorso</button>
+            <button type="button" class="chip-btn" data-preset="30g">Ultimi 30 giorni</button>
+            <button type="button" class="chip-btn" data-preset="anno">Quest'anno</button>
+            <button type="button" class="chip-btn active" data-preset="tutto">Tutto</button>
+          </div>
+          <div class="filters-row">
+            <label class="field">
+              <span>Da</span>
+              <input type="date" id="filtro-da" />
+            </label>
+            <label class="field">
+              <span>A</span>
+              <input type="date" id="filtro-a" />
+            </label>
+            <label class="field">
+              <span>Tipologia</span>
+              <select id="filtro-tipo">
+                <option value="">Tutte</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Metodo</span>
+              <select id="filtro-metodo">
+                <option value="">Tutti</option>
+              </select>
+            </label>
+            <label class="field field-search">
+              <span>Cerca</span>
+              <input type="search" id="filtro-ricerca" placeholder="Causale…" />
+            </label>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="tabella-movimenti">
+            <thead>
+              <tr>
+                <th>Data</th>
+                <th>Ora</th>
+                <th>Causale</th>
+                <th class="col-importo">Importo</th>
+                <th>Tipologia</th>
+                <th>Metodo</th>
+                <th>Tag</th>
+                <th class="col-azioni">Azioni</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-movimenti">
+              <tr class="riga-stato"><td colspan="8">Caricamento…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Modale inserimento / modifica movimento -->
+  <div class="overlay" id="overlay-form" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="form-titolo">
+      <div class="modal-header">
+        <h2 id="form-titolo">Nuovo movimento</h2>
+        <button type="button" class="btn-icon" id="btn-chiudi-form" aria-label="Chiudi">✕</button>
+      </div>
+      <form id="form-movimento" class="form-movimento">
+        <input type="hidden" id="mov-id" />
+
+        <label class="field field-full">
+          <span>Causale</span>
+          <input type="text" id="mov-causale" required maxlength="200" placeholder="Es. Spesa al supermercato" />
+        </label>
+
+        <label class="field">
+          <span>Importo</span>
+          <input type="number" id="mov-importo" required min="0.01" step="0.01" placeholder="0,00" />
+        </label>
+
+        <label class="field">
+          <span>Tipologia</span>
+          <select id="mov-tipo" required></select>
+        </label>
+
+        <label class="field">
+          <span id="label-mov-metodo">Metodo</span>
+          <select id="mov-metodo" required></select>
+        </label>
+
+        <label class="field" id="wrap-metodo-destinazione" hidden>
+          <span>A metodo</span>
+          <select id="mov-metodo-destinazione"></select>
+        </label>
+
+        <label class="field">
+          <span>Valuta</span>
+          <select id="mov-valuta" required></select>
+        </label>
+
+        <div class="field field-full" id="wrap-cambio" hidden>
+          <span>Cambio</span>
+          <p class="info-cambio" id="info-cambio"></p>
+        </div>
+
+        <label class="field">
+          <span>Data</span>
+          <input type="date" id="mov-data" required />
+        </label>
+
+        <label class="field">
+          <span>Ora</span>
+          <input type="time" id="mov-ora" required />
+        </label>
+
+        <div class="field field-full">
+          <span>Tag</span>
+          <div class="tag-input" id="tag-input">
+            <div class="tag-chips" id="tag-chips"></div>
+            <input type="text" id="tag-search" class="tag-search-input" placeholder="Aggiungi un tag…" autocomplete="off" />
+          </div>
+          <div class="tag-suggestions" id="tag-suggestions" hidden></div>
+        </div>
+
+        <p class="form-errors" id="form-errors" hidden></p>
+
+        <div class="form-actions field-full">
+          <button type="button" class="btn btn-ghost" id="btn-annulla-form">Annulla</button>
+          <button type="submit" class="btn btn-primary" id="btn-salva-form">Salva</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modale inserimento / modifica abbonamento -->
+  <div class="overlay" id="overlay-abbonamento" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="abb-form-titolo">
+      <div class="modal-header">
+        <h2 id="abb-form-titolo">Nuovo abbonamento</h2>
+        <button type="button" class="btn-icon" id="btn-chiudi-abb" aria-label="Chiudi">✕</button>
+      </div>
+      <form id="form-abbonamento" class="form-movimento">
+        <input type="hidden" id="abb-id" />
+
+        <label class="field field-full">
+          <span>Nome</span>
+          <input type="text" id="abb-nome" required maxlength="200" placeholder="Es. Netflix" />
+        </label>
+
+        <label class="field">
+          <span>Importo (€)</span>
+          <input type="number" id="abb-importo" required min="0.01" step="0.01" placeholder="0,00" />
+        </label>
+
+        <label class="field">
+          <span>Entrata / Uscita</span>
+          <select id="abb-tipo" required></select>
+        </label>
+
+        <label class="field">
+          <span>Metodo</span>
+          <select id="abb-metodo" required></select>
+        </label>
+
+        <div class="field">
+          <span>Si rinnova ogni</span>
+          <div class="field-inline">
+            <input type="number" id="abb-intervallo-numero" required min="1" max="999" step="1" value="1" aria-label="Numero" />
+            <select id="abb-intervallo-unita" aria-label="Unità">
+              <option value="giorni">giorni</option>
+              <option value="settimane">settimane</option>
+              <option value="mesi" selected>mesi</option>
+              <option value="anni">anni</option>
+            </select>
+          </div>
+        </div>
+
+        <label class="field">
+          <span>Ultimo pagamento</span>
+          <input type="date" id="abb-ultimo" />
+        </label>
+
+        <label class="field field-check">
+          <input type="checkbox" id="abb-attivo" checked />
+          <span>Attivo</span>
+        </label>
+
+        <div class="field field-full">
+          <span>Tag</span>
+          <div class="tag-input" id="abb-tag-input">
+            <div class="tag-chips" id="abb-tag-chips"></div>
+            <input type="text" id="abb-tag-search" class="tag-search-input" placeholder="Aggiungi un tag…" autocomplete="off" />
+          </div>
+          <div class="tag-suggestions" id="abb-tag-suggestions" hidden></div>
+        </div>
+
+        <p class="form-errors" id="abb-form-errors" hidden></p>
+
+        <div class="form-actions field-full">
+          <button type="button" class="btn btn-ghost" id="btn-annulla-abb">Annulla</button>
+          <button type="submit" class="btn btn-primary" id="btn-salva-abb">Salva</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modale registrazione pagamento di un abbonamento -->
+  <div class="overlay" id="overlay-rinnovo" hidden>
+    <div class="modal modal-small" role="dialog" aria-modal="true" aria-labelledby="rinnovo-titolo">
+      <form id="form-rinnovo">
+        <div class="modal-header">
+          <h2 id="rinnovo-titolo">Registra pagamento</h2>
+        </div>
+        <p class="rinnovo-testo" id="rinnovo-testo"></p>
+        <label class="field">
+          <span>Data del pagamento</span>
+          <input type="date" id="rinnovo-data" required />
+        </label>
+        <div class="form-actions">
+          <button type="button" class="btn btn-ghost" id="btn-rinnovo-annulla">Annulla</button>
+          <button type="submit" class="btn btn-primary" id="btn-rinnovo-conferma">Conferma</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modale di conferma (elimina movimento, crea tag nuovo) -->
+  <div class="overlay" id="overlay-confirm" hidden>
+    <div class="modal modal-small" role="alertdialog" aria-modal="true">
+      <p id="confirm-testo"></p>
+      <div class="form-actions">
+        <button type="button" class="btn btn-ghost" id="btn-confirm-no">Annulla</button>
+        <button type="button" class="btn btn-danger" id="btn-confirm-si">Conferma</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toast-container"></div>
+
+  <script src="/vendor/chart.umd.min.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/state.js"></script>
+  <script src="/js/ui.js"></script>
+  <script src="/js/charts.js"></script>
+  <script src="/js/tag-editor.js"></script>
+  <script src="/js/movimenti.js"></script>
+  <script src="/js/modal.js"></script>
+  <script src="/js/abbonamenti.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>

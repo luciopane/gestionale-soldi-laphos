@@ -1,0 +1,22 @@
+{
+  "name": "laphos",
+  "version": "1.0.0",
+  "description": "app gestionale soldi",
+  "main": "main.js",
+  "scripts": {
+    "start": "node main.js",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "lapos"
+  },
+  "author": "luciopane",
+  "license": "ISC",
+  "dependencies": {
+    "chart.js": "^4.5.1",
+    "dayjs": "^1.11.23",
+    "express": "^5.2.1",
+    "sql.js": "^1.14.2"
+  }
+}

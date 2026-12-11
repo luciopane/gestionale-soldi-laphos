@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Lapos: gemma sfaccettata a nido d'ape (7 esagoni impacchettati), nella
+       palette lapislazuli/oro/verde acqua. -->
+  <g stroke="#04060d" stroke-width="0.8" stroke-linejoin="round">
+    <!-- centro -->
+    <polygon points="32,21 41.53,26.5 41.53,37.5 32,43 22.47,37.5 22.47,26.5" fill="#e8c25f" />
+    <!-- alto-sinistra -->
+    <polygon points="22.47,4.5 32,10 32,21 22.47,26.5 12.94,21 12.94,10" fill="#d4af37" />
+    <!-- alto-destra -->
+    <polygon points="41.53,4.5 51.06,10 51.06,21 41.53,26.5 32,21 32,10" fill="#3f6fd1" />
+    <!-- sinistra -->
+    <polygon points="12.94,21 22.47,26.5 22.47,37.5 12.94,43 3.41,37.5 3.41,26.5" fill="#2a52a0" />
+    <!-- destra -->
+    <polygon points="51.06,21 60.59,26.5 60.59,37.5 51.06,43 41.53,37.5 41.53,26.5" fill="#1d3d85" />
+    <!-- basso-sinistra -->
+    <polygon points="22.47,37.5 32,43 32,54 22.47,59.5 12.94,54 12.94,43" fill="#2dd4bf" />
+    <!-- basso-destra -->
+    <polygon points="41.53,37.5 51.06,43 51.06,54 41.53,59.5 32,54 32,43" fill="#0b1d4d" />
+  </g>
+</svg>
