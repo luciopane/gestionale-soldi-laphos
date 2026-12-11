@@ -2,6 +2,12 @@
 
 App Node.js/Express per tracciare spese ed entrate personali, con pagine in HTML/CSS/JS vanilla e database locale SQLite.
 
+![Panoramica: saldi per conto, andamento dell'ultimo mese e abbonamenti](docs/screenshots/panoramica.png)
+
+![Elenco movimenti con filtri per periodo, tipologia, metodo e ricerca](docs/screenshots/movimenti.png)
+
+<sub>Gli screenshot usano dati di esempio fittizi.</sub>
+
 ## Avvio
 
 ```bash
@@ -15,7 +21,8 @@ L'app è servita su [http://localhost:3000](http://localhost:3000). Si può camb
 
 Il database SQLite si trova in `server/db/lapos.db`. Non è versionato (vedi `.gitignore`) perché contiene i dati reali dell'utente. La struttura di riferimento è in `server/db/lapos.db.sql`: se `lapos.db` non esiste, viene creato automaticamente da quel file al primo avvio.
 
-Il database è gestito con [`sql.js`](https://github.com/sql-js/sql.js) (SQLite compilato in WebAssembly) invece di un driver nativo: evita la compilazione nativa (node-gyp) e funziona in modo identico su qualunque piattaforma. Il file viene tenuto in memoria e riscritto su disco dopo ogni scrittura.
+Il database è gestito con [`sql.js`](https://github.com/sql-js/sql.js).
+Il file viene tenuto in memoria e riscritto su disco dopo ogni scrittura.
 
 ## Struttura del progetto
 
